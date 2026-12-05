@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan prowadzących</title>
+<meta name="description" content="Tygodniowy plan zajęć prowadzących – kto, kiedy i jakie ma zajęcia.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d8a'/%3E%3Crect x='6' y='9' width='9' height='8' rx='2' fill='%23f6b26b'/%3E%3Crect x='17' y='9' width='9' height='14' rx='2' fill='%2393c47d'/%3E%3Crect x='6' y='19' width='9' height='5' rx='2' fill='%23e06666'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #f0eee9;
+  --line: #e2dfd8;
+  --line-strong: #cfcac0;
+  --text: #1d1c1a;
+  --muted: #6b675f;
+  --accent: #2f5d8a;
+  --accent-soft: rgba(47, 93, 138, .12);
+  --free: #2e7d4f;
+  --free-soft: rgba(46, 125, 79, .12);
+  --busy: #b0452f;
+  --busy-soft: rgba(176, 69, 47, .12);
+  --block-l: 92%;
+  --block-s: 45%;
+  --block-text: #1d1c1a;
+  --name-w: 210px;
+  --row-h: 30px;
+  --hour-h: 64px;
+  --head-h: 40px;
+  --ev-bg-l: 89%;
+  --ev-bg-s: 80%;
+  --ev-bd-l: 48%;
+  --ev-text: #1a1917;
+  --kom: #c0392b;
+  --kom-text: #ffffff;
+  --kom-soft: rgba(192, 57, 43, .10);
+  --kom-w: 92px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --surface: #1f1f1d; --surface-2: #2a2927; --line: #33322f; --line-strong: #46443f;
+    --text: #ecebe7; --muted: #a29e95; --accent: #7fb0e0; --accent-soft: rgba(127, 176, 224, .14);
+    --free: #6fcf97; --free-soft: rgba(111, 207, 151, .13); --busy: #f08a72; --busy-soft: rgba(240, 138, 114, .13);
+    --block-l: 30%; --block-s: 35%; --block-text: #f1efe9;
+    --ev-bg-l: 25%; --ev-bg-s: 45%; --ev-bd-l: 58%; --ev-text: #f6f3ec;
+  --kom: #e5533f; --kom-text: #ffffff; --kom-soft: rgba(229, 83, 63, .13);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --surface: #1f1f1d; --surface-2: #2a2927; --line: #33322f; --line-strong: #46443f;
+  --text: #ecebe7; --muted: #a29e95; --accent: #7fb0e0; --accent-soft: rgba(127, 176, 224, .14);
+  --free: #6fcf97; --free-soft: rgba(111, 207, 151, .13); --busy: #f08a72; --busy-soft: rgba(240, 138, 114, .13);
+  --block-l: 30%; --block-s: 35%; --block-text: #f1efe9;
+  --ev-bg-l: 25%; --ev-bg-s: 45%; --ev-bd-l: 58%; --ev-text: #f6f3ec;
+  --kom: #e5533f; --kom-text: #ffffff; --kom-soft: rgba(229, 83, 63, .13);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 1400px; margin: 0 auto; padding: 24px 16px 48px; }
+header h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.01em; }
+header p { margin: 0; color: var(--muted); }
+
+.controls {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+  margin: 20px 0 12px; padding: 14px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 12px; color: var(--muted); }
+input, button {
+  font: inherit; color: var(--text); background: var(--surface-2);
+  border: 1px solid var(--line-strong); border-radius: 7px; padding: 6px 10px;
+}
+input[type="search"] { width: 240px; max-width: 100%; }
+input[type="time"] { width: 112px; }
+button { cursor: pointer; background: var(--surface); }
+button:hover { border-color: var(--accent); }
+.tabs { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+.tabs button { border: 0; border-radius: 0; background: transparent; padding: 6px 14px; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.spacer { flex: 1; }
+.window-group { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+
+.summary { margin: 0 0 14px; color: var(--muted); min-height: 1.45em; }
+.summary b.free { color: var(--free); }
+.summary b.busy { color: var(--busy); }
+
+/* ---------- Tydzień (siatka jak w USOS) ---------- */
+.week { display: flex; flex-direction: column; gap: 10px; }
+.day-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.day-pick button { padding: 4px 12px; border-radius: 99px; }
+.day-pick button[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.legend button, .chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 99px; font-size: 12px;
+  background: hsl(var(--h) var(--ev-bg-s) var(--ev-bg-l)); color: var(--ev-text); border: 1px solid hsl(var(--h) 60% var(--ev-bd-l));
+}
+.legend button::before, .chip::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: hsl(var(--h) 65% var(--ev-bd-l)); }
+.legend button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+.legend.filtered button[aria-pressed="false"] { opacity: .45; }
+.week-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.toggle input { accent-color: var(--kom); width: 16px; height: 16px; }
+.kom-lane { position: absolute; top: 0; bottom: 0; left: 0; width: var(--kom-w); border-right: 1px dashed var(--kom); }
+.ev-area { position: absolute; top: 0; bottom: 0; right: 0; left: 0; }
+.with-kom .ev-area { left: var(--kom-w); }
+.kom-band {
+  position: absolute; left: 0; right: 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--kom-soft) 0 10px, transparent 10px 20px);
+  border-top: 2px dashed var(--kom); border-bottom: 2px dashed var(--kom);
+}
+.kom {
+  position: absolute; left: 3px; right: 4px; z-index: 1; overflow: hidden; cursor: pointer;
+  background: var(--kom); color: var(--kom-text); border-radius: 6px; padding: 6px 7px;
+  font-size: 12px; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,.18); text-align: left;
+  border: 0; font-family: inherit;
+}
+.kom:hover, .kom.active { outline: 3px solid var(--text); outline-offset: 1px; }
+.kom b { display: block; font-size: 12.5px; }
+.kom .k-time { display: block; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+.kom .k-free { display: inline-block; background: rgba(255,255,255,.22); border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+.daycol h2 .kd { color: var(--kom); font-weight: 600; }
+
+.kom-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+.kom-note { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); }
+.kcard { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--kom); border-radius: 10px; overflow: hidden; }
+.kcard header { padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.kcard header .when { font-size: 15px; font-weight: 700; }
+.kcard header .when span { font-variant-numeric: tabular-nums; color: var(--kom); margin-left: 6px; }
+.kcard header .ids { font-size: 12px; color: var(--muted); }
+.kcard .kbody { padding: 10px 14px 14px; }
+.kcard h3 { margin: 8px 0 6px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.kcard h3:first-child { margin-top: 0; }
+.kcard .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.kcard ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.kcard li { padding: 4px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 10px 1fr; gap: 0 8px; }
+.kcard li:last-child { border-bottom: 0; }
+.kcard li .dot { margin: 6px 0 0; background: hsl(var(--h) 65% 50%); }
+.kcard li .c { grid-column: 2; font-size: 12px; color: var(--muted); }
+.kcard .go { margin-top: 12px; }
+.kcard .none { color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .kom-view { grid-template-columns: 1fr; } }
+
+.free-panel { background: var(--free-soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 13px; }
+.free-panel div { padding: 2px 0; }
+.free-panel b { color: var(--free); }
+.cal-scroll {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  overflow: auto; max-height: calc(100vh - 32px);
+}
+.cal { display: flex; min-width: 100%; width: max-content; }
+.axis { flex: 0 0 58px; position: sticky; left: 0; z-index: 4; background: var(--surface); border-right: 1px solid var(--line); }
+.axis .corner { height: var(--head-h); position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line-strong); z-index: 1; }
+.axis .hour { height: var(--hour-h); padding: 4px 8px 0 0; text-align: right; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
+.axis .hour:first-of-type { border-top: 0; }
+.daycol { border-right: 1px solid var(--line); }
+.daycol:last-child { border-right: 0; }
+.daycol h2 {
+  margin: 0; height: var(--head-h); position: sticky; top: 0; z-index: 3; background: var(--surface);
+  border-bottom: 1px solid var(--line-strong); font-size: 13px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2;
+}
+.daycol h2 small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.daybody {
+  position: relative;
+  background-image:
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, transparent calc(var(--hour-h) / 2), var(--line) calc(var(--hour-h) / 2), var(--line) calc(var(--hour-h) / 2 + 1px), transparent calc(var(--hour-h) / 2 + 1px));
+  background-size: 100% var(--hour-h);
+}
+.daybody .shade { position: absolute; left: 0; right: 0; background: var(--accent-soft); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); pointer-events: none; }
+.ev {
+  position: absolute; padding: 0 2px; transition: opacity .12s;
+}
+.ev > div {
+  height: 100%; overflow: hidden; position: relative; cursor: default;
+  --ev-bg: hsl(var(--h) var(--ev-bg-s) var(--ev-bg-l));
+  background: var(--ev-bg); border: 1px solid hsl(var(--h) 60% var(--ev-bd-l));
+  border-left: 4px solid hsl(var(--h) 65% var(--ev-bd-l)); border-radius: 4px;
+  padding: 4px 6px; font-size: 12px; line-height: 1.25; color: var(--ev-text);
+}
+.ev .subj { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ev .who { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev .st { position: absolute; right: 6px; bottom: 3px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--ev-bg); padding-left: 4px; }
+.ev.short .subj { -webkit-line-clamp: 1; }
+.ev.hit > div { border: 2px solid var(--busy); }
+.week.hovering .ev { opacity: .25; }
+.week.hovering .ev.hl { opacity: 1; z-index: 2; }
+.week.hovering .ev.hl > div { box-shadow: 0 0 0 2px var(--accent); }
+
+/* ---------- Oś czasu ---------- */
+.timeline {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  overflow-x: auto; position: relative;
+}
+.tl-inner { min-width: 980px; position: relative; }
+.tl-head, .tl-row { display: grid; grid-template-columns: var(--name-w) 1fr; }
+.tl-head {
+  position: sticky; top: 0; z-index: 3; background: var(--surface);
+  border-bottom: 1px solid var(--line-strong);
+}
+.tl-name {
+  position: sticky; left: 0; z-index: 2; background: var(--surface);
+  padding: 6px 12px; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.tl-name .who { font-weight: 600; }
+.tl-name .meta { font-size: 12px; color: var(--muted); }
+.tl-head .tl-name { font-size: 12px; color: var(--muted); }
+.hours { position: relative; height: 32px; }
+.hours span {
+  position: absolute; top: 8px; transform: translateX(-50%);
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.tl-row { border-bottom: 1px solid var(--line); }
+.tl-row:last-child { border-bottom: 0; }
+.tl-row.free .tl-name { box-shadow: inset 4px 0 0 var(--free); }
+.tl-row.busy .tl-name { box-shadow: inset 4px 0 0 var(--busy); }
+.tl-row.busy .lane-area { opacity: .55; }
+.lane-area { position: relative; }
+.grid-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.grid-line.half { background: transparent; border-left: 1px dashed var(--line); opacity: .7; }
+.block {
+  position: absolute; height: calc(var(--row-h) - 4px);
+  background: hsl(var(--h) var(--block-s) var(--block-l));
+  border-left: 3px solid hsl(var(--h) 55% 45%);
+  color: var(--block-text); border-radius: 5px; padding: 2px 6px;
+  font-size: 12px; line-height: calc(var(--row-h) - 8px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default;
+}
+.block:hover { outline: 2px solid hsl(var(--h) 55% 45%); z-index: 1; }
+.block .t { font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 5px; }
+.block.hit { box-shadow: 0 0 0 2px var(--busy); }
+.window-shade {
+  position: absolute; top: 0; bottom: 0; background: var(--accent-soft);
+  border-left: 2px solid var(--accent); border-right: 2px solid var(--accent);
+  pointer-events: none; z-index: 0;
+}
+.guide {
+  position: absolute; top: 0; bottom: 0; width: 1px; background: var(--accent);
+  pointer-events: none; z-index: 4; display: none;
+}
+.guide span {
+  position: absolute; top: 6px; left: 4px; font-size: 11px; padding: 1px 5px;
+  background: var(--accent); color: var(--surface); border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Lista ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.card.free { border-color: var(--free); }
+.card.busy { border-color: var(--busy); }
+.card h2 {
+  margin: 0; padding: 10px 14px; font-size: 15px; display: flex; justify-content: space-between;
+  gap: 8px; align-items: baseline; border-bottom: 1px solid var(--line); background: var(--surface-2);
+}
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 12px; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 5px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.time { white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; }
+td.dur { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; width: 1%; }
+tr.hit td { background: var(--busy-soft); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+  background: hsl(var(--h) 55% 50%); vertical-align: 1px; }
+.mult { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.badge { font-size: 11px; padding: 1px 7px; border-radius: 99px; font-weight: 600; }
+.badge.free { background: var(--free-soft); color: var(--free); }
+.badge.busy { background: var(--busy-soft); color: var(--busy); }
+
+.tip {
+  position: fixed; z-index: 10; pointer-events: none; max-width: 320px;
+  background: var(--text); color: var(--bg); padding: 8px 10px; border-radius: 7px;
+  font-size: 12px; line-height: 1.4; display: none; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+.tip b { display: block; font-size: 13px; margin-bottom: 2px; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+footer { margin-top: 20px; font-size: 12px; color: var(--muted); }
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  :root { --name-w: 150px; }
+  header h1 { font-size: 19px; }
+  .controls { padding: 12px; }
+  .spacer { display: none; }
+  .cards { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Plan zajęć prowadzących</h1>
+    <p>Kto, kiedy i jakie ma zajęcia w tygodniu oraz kiedy są komisje i kto jest wtedy wolny. Najedź na nazwisko, żeby podświetlić wszystkie zajęcia tej osoby; kliknij komisję, żeby sprawdzić wolnych.</p>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="q">Szukaj (prowadzący lub przedmiot)</label>
+      <input id="q" type="search" placeholder="np. Kołodziej, Teoria sygnałów">
+    </div>
+    <div class="window-group">
+      <div class="field">
+        <label for="from">Sprawdź, kto jest wolny: od</label>
+        <input id="from" type="time" step="300">
+      </div>
+      <div class="field">
+        <label for="to">do</label>
+        <input id="to" type="time" step="300">
+      </div>
+      <button id="clear" type="button">Wyczyść</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="field">
+      <label>Widok</label>
+      <div class="tabs" role="group" aria-label="Widok">
+        <button type="button" data-view="week" aria-pressed="true">Tydzień</button>
+        <button type="button" data-view="kom" aria-pressed="false">Komisje</button>
+        <button type="button" data-view="timeline" aria-pressed="false">Oś czasu</button>
+        <button type="button" data-view="list" aria-pressed="false">Lista</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="summary" id="summary"></p>
+
+  <section id="week" class="week"></section>
+  <section id="kom" class="kom-view" hidden></section>
+  <section id="timeline" class="timeline" hidden></section>
+  <section id="list" class="cards" hidden></section>
+
+  <footer>Źródło: Plan_zajec_prowadzacych.xlsx, arkusze „Zajęcia” i „Komisje” · wygenerowano /*__GENERATED__*/. Najedź na blok, żeby zobaczyć szczegóły.</footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const RAW = /*__DATA__*/[];
+const KOM = /*__KOM__*/[];
+const DAYS = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
+
+// Widoki „Oś czasu” i „Lista” scalają te same zajęcia z różnych dni (×N = liczba dni)
+const DATA = (() => {
+  const m = new Map();
+  for (const e of RAW) {
+    const k = [e.p, e.s, e.d, e.n].join("|");
+    if (!m.has(k)) m.set(k, { p: e.p, s: e.s, d: e.d, n: e.n, days: new Set() });
+    m.get(k).days.add(e.w);
+  }
+  return [...m.values()].map((e) => ({ ...e, x: e.days.size }));
+})();
+
+const $ = (s) => document.querySelector(s);
+const pad = (n) => String(n).padStart(2, "0");
+const hm = (m) => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+const dur = (d) => (d % 60 === 0 ? `${d / 60} h` : d > 60 ? `${Math.floor(d / 60)} h ${d % 60} min` : `${d} min`);
+const parseTime = (v) => { if (!v) return null; const [h, m] = v.split(":").map(Number); return h * 60 + m; };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (s) => s.toLocaleLowerCase("pl").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l");
+
+function hue(str) {
+  let h = 0;
+  for (const ch of str.replace(/…$/, "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h % 360;
+}
+
+// Grupowanie po prowadzącym, sortowanie po nazwisku
+const surname = (p) => p.split(" ").slice(-1)[0];
+const people = [...new Set(DATA.map((e) => e.p))].sort((a, b) => surname(a).localeCompare(surname(b), "pl") || a.localeCompare(b, "pl"));
+const byPerson = new Map(people.map((p) => [p, DATA.filter((e) => e.p === p).sort((a, b) => a.s - b.s || a.d - b.d)]));
+
+const PERSON_HUE = new Map(people.map((p, i) => [p, Math.round((i * 137.508 + 20) % 360)]));
+
+const MIN = Math.floor(Math.min(...DATA.map((e) => e.s)) / 60) * 60;
+const MAX = Math.ceil(Math.max(...DATA.map((e) => e.s + e.d)) / 60) * 60;
+const pct = (m) => ((m - MIN) / (MAX - MIN)) * 100;
+
+// Przydział torów, żeby nakładające się zajęcia się nie zasłaniały
+function lanes(entries) {
+  const ends = [];
+  return entries.map((e) => {
+    let i = ends.findIndex((end) => end <= e.s);
+    if (i === -1) { i = ends.length; ends.push(0); }
+    ends[i] = e.s + e.d;
+    return { e, lane: i, count: 0 };
+  }).map((x, _, all) => ({ ...x, count: Math.max(...all.map((y) => y.lane)) + 1 }));
+}
+
+const state = { q: "", from: null, to: null, view: "week", day: null, showKom: true };
+
+function windowValid() { return state.from != null && state.to != null && state.to > state.from; }
+const overlaps = (e) => windowValid() && e.s < state.to && e.s + e.d > state.from;
+
+function visiblePeople() {
+  const q = norm(state.q.trim());
+  if (!q) return people;
+  return people.filter((p) => norm(p).includes(q) || byPerson.get(p).some((e) => norm(e.n).includes(q)));
+}
+
+function personInfo(p) {
+  const list = byPerson.get(p);
+  const total = list.reduce((a, e) => a + e.d * e.x, 0);
+  const busy = list.some(overlaps);
+  return { list, total, busy };
+}
+
+const weekDays = () => {
+  const present = new Set(RAW.map((e) => e.w));
+  return DAYS.map((_, w) => w).filter((w) => w < 5 || present.has(w));
+};
+const DAY_SHORT = ["Pn", "Wt", "Śr", "Cz", "Pt", "Sb", "Nd"];
+const CAL_MIN = Math.min(7 * 60, MIN);
+const CAL_MAX = Math.max(21 * 60, MAX);
+const LANE_W = 118; // minimalna szerokość jednego bloku w px
+
+// ---------- komisje ----------
+const fmtDate = (iso) => { const [, m, d] = iso.split("-"); return `${+d}.${m}`; };
+const hitsRange = (e, a, b) => e.s < b && e.s + e.d > a;
+// Komisje o tym samym dniu i godzinach łączymy w jeden termin
+const KOM_GROUPS = (() => {
+  const m = new Map();
+  for (const k of KOM) {
+    const key = `${k.date}|${k.s}|${k.d}`;
+    if (!m.has(key)) m.set(key, { date: k.date, w: k.w, s: k.s, d: k.d, items: [] });
+    m.get(key).items.push(k);
+  }
+  return [...m.values()].sort((a, b) => a.date.localeCompare(b.date) || a.s - b.s);
+})();
+const komLabel = (g) => g.items.map((k) => k.k).join(", ");
+const komConflicts = (g, p) => RAW.filter((e) => e.p === p && e.w === g.w && hitsRange(e, g.s, g.s + g.d));
+const komFree = (g, list) => list.filter((p) => !komConflicts(g, p).length);
+const komDates = (w) => [...new Set(KOM.filter((k) => k.w === w).map((k) => fmtDate(k.date)))];
+const isActiveKom = (g) => state.from === g.s && state.to === g.s + g.d;
+
+function focusKom(gi) {
+  const g = KOM_GROUPS[gi];
+  state.from = g.s; state.to = g.s + g.d; state.day = g.w;
+  $("#from").value = `${pad(Math.floor(g.s / 60))}:${pad(g.s % 60)}`;
+  $("#to").value = `${pad(Math.floor((g.s + g.d) / 60))}:${pad((g.s + g.d) % 60)}`;
+  setView("week");
+}
+
+function renderKom(vis) {
+  const el = $("#kom");
+  if (!KOM_GROUPS.length) { el.innerHTML = `<div class="empty">Brak komisji w arkuszu „Komisje”.</div>`; return; }
+  const first = KOM_GROUPS[0].date, last = KOM_GROUPS[KOM_GROUPS.length - 1].date;
+  const note = `<p class="kom-note">${KOM.length} komisji w ${KOM_GROUPS.length} terminach (${fmtDate(first)}–${fmtDate(last)}.${last.slice(0, 4)}). „Wolny” = nie ma zajęć, które nachodzą na godziny komisji w tym dniu tygodnia (zakładając, że tygodniowy plan zajęć się powtarza).</p>`;
+  el.innerHTML = note + KOM_GROUPS.map((g, gi) => {
+    const free = komFree(g, vis);
+    const busy = vis.filter((p) => !free.includes(p));
+    return `<article class="kcard">
+      <header>
+        <div class="when">${DAYS[g.w]}, ${fmtDate(g.date)}<span>${hm(g.s)}–${hm(g.s + g.d)}</span></div>
+        <div class="ids">${g.items.map((k) => `<b>${esc(k.k)}</b>${k.r ? ` (${esc(k.r)})` : ""}`).join(" · ")}</div>
+      </header>
+      <div class="kbody">
+        <h3>Wolni <span class="badge free">${free.length} / ${vis.length}</span></h3>
+        ${free.length ? `<div class="chips">${free.map((p) => `<span class="chip" style="--h:${PERSON_HUE.get(p)}">${esc(p)}</span>`).join("")}</div>` : `<div class="none">nikt</div>`}
+        <h3>Zajęci <span class="badge busy">${busy.length}</span></h3>
+        ${busy.length ? `<ul>${busy.map((p) => `<li><span class="dot" style="--h:${PERSON_HUE.get(p)}"></span><span>${esc(p)}</span><span class="c">${komConflicts(g, p).map((e) => `${hm(e.s)}–${hm(e.s + e.d)} ${esc(e.n)}`).join(" · ")}</span></li>`).join("")}</ul>` : `<div class="none">nikt</div>`}
+        <button type="button" class="go" data-kom="${gi}">Pokaż na planie</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function freeOnDay(w, vis) {
+  return vis.filter((p) => !RAW.some((e) => e.p === p && e.w === w && overlaps(e)));
+}
+
+// Układ jak w kalendarzu: nachodzące na siebie zajęcia tworzą grupę i dzielą szerokość kolumny
+function layoutDay(events) {
+  const sorted = [...events].sort((a, b) => a.s - b.s || b.d - a.d || surname(a.p).localeCompare(surname(b.p), "pl"));
+  const out = [];
+  let cluster = [], cols = [], clusterEnd = -1;
+  const flush = () => { cluster.forEach((c) => (c.k = cols.length)); out.push(...cluster); cluster = []; cols = []; };
+  for (const e of sorted) {
+    if (cluster.length && e.s >= clusterEnd) flush();
+    let col = cols.findIndex((end) => end <= e.s);
+    if (col === -1) { col = cols.length; cols.push(0); }
+    cols[col] = e.s + e.d;
+    clusterEnd = Math.max(cluster.length ? clusterEnd : 0, e.s + e.d);
+    cluster.push({ e, col, k: 1 });
+  }
+  if (cluster.length) flush();
+  return { items: out, lanes: Math.max(1, ...out.map((x) => x.k)) };
+}
+
+function renderWeek(vis) {
+  const el = $("#week");
+  const q = norm(state.q.trim());
+  const visSet = new Set(vis);
+  const match = (e) => visSet.has(e.p) && (!q || norm(e.p).includes(q) || norm(e.n).includes(q));
+  const all = weekDays();
+  const days = state.day == null ? all : [state.day];
+  const H = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hour-h")) || 64;
+  const y = (m) => ((m - CAL_MIN) / 60) * H;
+  const bodyH = y(CAL_MAX);
+
+  const showKom = state.showKom && KOM_GROUPS.length > 0;
+  const pick = `<div class="week-tools"><div class="day-pick" role="group" aria-label="Dzień">
+    <button type="button" data-day="" aria-pressed="${state.day == null}">Cały tydzień</button>
+    ${all.map((w) => `<button type="button" data-day="${w}" aria-pressed="${state.day === w}">${DAYS[w]}</button>`).join("")}
+  </div>${KOM_GROUPS.length ? `<label class="toggle"><input type="checkbox" id="show-kom" ${showKom ? "checked" : ""}> Pokaż komisje</label>` : ""}</div>`;
+
+  const free = windowValid()
+    ? `<div class="free-panel">${days.map((w) => { const f = freeOnDay(w, vis); return `<div><b>${DAYS[w]} – wolni ${hm(state.from)}–${hm(state.to)} (${f.length}):</b> ${f.length ? f.map(esc).join(", ") : "nikt"}</div>`; }).join("")}</div>`
+    : "";
+
+  let hours = "";
+  for (let m = CAL_MIN; m < CAL_MAX; m += 60) hours += `<div class="hour">${hm(m)}</div>`;
+
+  const cols = days.map((w) => {
+    const entries = RAW.filter((e) => e.w === w && match(e));
+    const { items, lanes } = layoutDay(entries);
+    const shade = windowValid() ? `<div class="shade" style="top:${y(Math.max(state.from, CAL_MIN))}px;height:${y(Math.min(state.to, CAL_MAX)) - y(Math.max(state.from, CAL_MIN))}px"></div>` : "";
+    const evs = items.map(({ e, col, k }) => {
+      const h = (e.d / 60) * H;
+      return `<div class="ev${overlaps(e) ? " hit" : ""}${h < 70 ? " short" : ""}" data-p="${esc(e.p)}" data-r="${RAW.indexOf(e)}"
+        style="--h:${PERSON_HUE.get(e.p)};top:${y(e.s) + 1}px;height:${h - 2}px;left:${(col / k) * 100}%;width:${100 / k}%">
+        <div><div class="subj">${esc(e.n)}</div><div class="who">${esc(e.p)}</div><span class="st">${hm(e.s)}</span></div>
+      </div>`;
+    }).join("");
+    const n = new Set(entries.map((e) => e.p)).size;
+    let kom = "";
+    if (showKom) {
+      const bands = [], blocks = [];
+      KOM_GROUPS.forEach((g, gi) => {
+        if (g.w !== w) return;
+        const top = y(g.s), h = (g.d / 60) * H;
+        bands.push(`<div class="kom-band" style="top:${top}px;height:${h}px"></div>`);
+        blocks.push(`<button type="button" class="kom${isActiveKom(g) && state.day === w ? " active" : ""}" data-kom="${gi}" style="top:${top + 2}px;height:${h - 4}px" title="Kliknij, żeby zobaczyć, kto jest wolny">
+          <b>${esc(komLabel(g))}</b><span class="k-time">${fmtDate(g.date)}<br>${hm(g.s)}–${hm(g.s + g.d)}</span><span class="k-free">wolni ${komFree(g, vis).length}/${vis.length}</span></button>`);
+      });
+      kom = bands.join("") + `<div class="kom-lane">${blocks.join("")}</div>`;
+    }
+    const kd = showKom ? komDates(w) : [];
+    return `<div class="daycol" style="flex:${lanes} 0 calc(${Math.max(lanes, 2) * LANE_W}px${showKom ? " + var(--kom-w)" : ""})">
+      <h2>${DAYS[w]}<small>${entries.length} zajęć · ${n} os.${kd.length ? ` · <span class="kd">komisje ${kd.join(", ")}</span>` : ""}</small></h2>
+      <div class="daybody${showKom ? " with-kom" : ""}" style="height:${bodyH}px">${shade}${kom}<div class="ev-area">${evs}</div></div>
+    </div>`;
+  }).join("");
+
+  const active = people.find((p) => norm(p) === q);
+  const legend = `<div class="legend${active ? " filtered" : ""}" role="group" aria-label="Prowadzący">
+    ${people.map((p) => `<button type="button" data-person="${esc(p)}" style="--h:${PERSON_HUE.get(p)}" aria-pressed="${p === active}">${esc(p)}</button>`).join("")}
+  </div>`;
+
+  el.innerHTML = `${pick}${legend}${free}<div class="cal-scroll"><div class="cal">
+    <div class="axis"><div class="corner"></div>${hours}</div>${cols}
+  </div></div>`;
+}
+
+function renderTimeline(vis) {
+  const el = $("#timeline");
+  if (!vis.length) { el.innerHTML = `<div class="empty">Brak wyników.</div>`; return; }
+  let gridLines = "";
+  let labels = "";
+  for (let m = MIN; m <= MAX; m += 30) {
+    const full = m % 60 === 0;
+    gridLines += `<div class="grid-line${full ? "" : " half"}" style="left:${pct(m)}%"></div>`;
+    if (full && m < MAX) labels += `<span style="left:${pct(m)}%${m === MIN ? ";transform:translateX(4px)" : ""}">${hm(m)}</span>`;
+  }
+  const shade = windowValid()
+    ? `<div class="window-shade" style="left:${pct(Math.max(state.from, MIN))}%;width:${pct(Math.min(state.to, MAX)) - pct(Math.max(state.from, MIN))}%"></div>`
+    : "";
+
+  let rows = "";
+  for (const p of vis) {
+    const { list, total, busy } = personInfo(p);
+    const placed = lanes(list);
+    const n = placed.length ? placed[0].count : 1;
+    const cls = windowValid() ? (busy ? "busy" : "free") : "";
+    const badge = windowValid() ? ` <span class="badge ${busy ? "busy" : "free"}">${busy ? "zajęty" : "wolny"}</span>` : "";
+    let blocks = "";
+    placed.forEach(({ e, lane }, i) => {
+      const idx = DATA.indexOf(e);
+      blocks += `<div class="block${overlaps(e) ? " hit" : ""}" data-i="${idx}" style="--h:${hue(e.n)};left:${pct(e.s)}%;width:calc(${pct(e.s + e.d) - pct(e.s)}% - 2px);top:${lane * 30 + 2}px">`
+        + `<span class="t">${hm(e.s)}</span>${esc(e.n)}${e.x > 1 ? ` ×${e.x}` : ""}</div>`;
+    });
+    rows += `<div class="tl-row ${cls}">
+      <div class="tl-name"><span class="who">${esc(p)}${badge}</span><span class="meta">${list.length} termin${list.length === 1 ? "" : list.length < 5 ? "y" : "ów"} · ${dur(total)} / tydz.</span></div>
+      <div class="lane-area" style="height:${Math.max(n * 30 + 4, 44)}px">${gridLines}${blocks}</div>
+    </div>`;
+  }
+  el.innerHTML = `<div class="tl-inner">
+    <div class="tl-head"><div class="tl-name">Prowadzący</div><div class="hours">${labels}</div></div>
+    <div style="position:relative">
+      <div style="position:absolute;top:0;bottom:0;left:var(--name-w);right:0;pointer-events:none">${shade}<div class="guide" id="guide"><span></span></div></div>
+      ${rows}
+    </div>
+  </div>`;
+}
+
+function renderList(vis) {
+  const el = $("#list");
+  if (!vis.length) { el.innerHTML = `<div class="empty">Brak wyników.</div>`; return; }
+  el.innerHTML = vis.map((p) => {
+    const { list, total, busy } = personInfo(p);
+    const cls = windowValid() ? (busy ? "busy" : "free") : "";
+    const badge = windowValid() ? `<span class="badge ${busy ? "busy" : "free"}">${busy ? "zajęty" : "wolny"}</span>` : "";
+    const trs = list.map((e) => `<tr class="${overlaps(e) ? "hit" : ""}">
+        <td class="time">${hm(e.s)}–${hm(e.s + e.d)}</td>
+        <td class="dur">${dur(e.d)}</td>
+        <td><span class="dot" style="--h:${hue(e.n)}"></span>${esc(e.n)}${e.x > 1 ? `<span class="mult">×${e.x}</span>` : ""}</td>
+      </tr>`).join("");
+    return `<article class="card ${cls}">
+      <h2><span>${esc(p)} ${badge}</span><small>${dur(total)} / tydz.</small></h2>
+      <table><tbody>${trs}</tbody></table>
+    </article>`;
+  }).join("");
+}
+
+function renderSummary(vis) {
+  const s = $("#summary");
+  if (state.view === "kom") {
+    s.textContent = state.q.trim() ? `Filtr: ${vis.length} z ${people.length} prowadzących` : `${people.length} prowadzących · ${KOM.length} komisji`;
+  } else if (windowValid() && state.view === "week") {
+    s.innerHTML = `W godz. ${hm(state.from)}–${hm(state.to)} liczba wolnych prowadzących: `
+      + weekDays().map((w) => `${DAYS[w]} <b class="free">${freeOnDay(w, vis).length}</b>`).join(" · ")
+      + ` (z ${vis.length}). Zajęcia kolidujące z tym przedziałem są podświetlone.`;
+  } else if (windowValid()) {
+    const free = vis.filter((p) => !personInfo(p).busy);
+    s.innerHTML = `W godz. ${hm(state.from)}–${hm(state.to)}: <b class="free">wolnych ${free.length}</b>, <b class="busy">zajętych ${vis.length - free.length}</b>`
+      + (free.length ? ` · Wolni: ${free.map(esc).join(", ")}` : "");
+  } else if (state.from != null && state.to != null) {
+    s.textContent = "Godzina „do” musi być późniejsza niż „od”.";
+  } else {
+    s.textContent = `${vis.length} z ${people.length} prowadzących · zakres ${hm(MIN)}–${hm(MAX)}`;
+  }
+}
+
+function render() {
+  const vis = visiblePeople();
+  renderSummary(vis);
+  $("#week").hidden = state.view !== "week";
+  $("#kom").hidden = state.view !== "kom";
+  $("#timeline").hidden = state.view !== "timeline";
+  $("#list").hidden = state.view !== "list";
+  if (state.view === "week") renderWeek(vis);
+  else if (state.view === "kom") renderKom(vis);
+  else if (state.view === "timeline") renderTimeline(vis);
+  else renderList(vis);
+}
+
+// ---------- zdarzenia ----------
+$("#q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+$("#from").addEventListener("input", (e) => { state.from = parseTime(e.target.value); render(); });
+$("#to").addEventListener("input", (e) => { state.to = parseTime(e.target.value); render(); });
+$("#clear").addEventListener("click", () => {
+  state.from = state.to = null; $("#from").value = $("#to").value = ""; render();
+});
+function setView(v) {
+  state.view = v;
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.view === v)));
+  try { localStorage.setItem("plan-view", v); } catch (_) {}
+  render();
+}
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+$("#kom").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-kom]");
+  if (b) focusKom(+b.dataset.kom);
+});
+
+const tip = $("#tip");
+function showTip(ev, html) {
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const yy = ev.clientY + 16 + tip.offsetHeight > window.innerHeight ? ev.clientY - tip.offsetHeight - 10 : ev.clientY + 16;
+  tip.style.left = `${x}px`; tip.style.top = `${yy}px`;
+}
+
+// Podświetlanie wszystkich zajęć danej osoby w widoku tygodnia + szczegóły w dymku
+const weekEl = $("#week");
+weekEl.addEventListener("mouseover", (ev) => {
+  const en = ev.target.closest(".ev, [data-person]");
+  const p = en ? en.dataset.p || en.dataset.person : null;
+  if (p === weekEl.dataset.hl) return;
+  weekEl.dataset.hl = p || "";
+  weekEl.classList.toggle("hovering", !!p);
+  weekEl.querySelectorAll(".ev").forEach((x) => x.classList.toggle("hl", x.dataset.p === p));
+});
+weekEl.addEventListener("mousemove", (ev) => {
+  const kb = ev.target.closest(".kom");
+  if (kb) {
+    const g = KOM_GROUPS[+kb.dataset.kom];
+    const free = komFree(g, visiblePeople());
+    showTip(ev, `<b>${esc(komLabel(g))}</b>${DAYS[g.w]}, ${fmtDate(g.date)} · ${hm(g.s)}–${hm(g.s + g.d)}<br>${g.items.map((k) => esc(k.r)).filter(Boolean).join(", ")}<br><br>Wolni (${free.length}): ${free.map(esc).join(", ") || "nikt"}<br><i>Kliknij, żeby pokazać na planie</i>`);
+    return;
+  }
+  const en = ev.target.closest(".ev");
+  if (!en) { tip.style.display = "none"; return; }
+  const e = RAW[+en.dataset.r];
+  showTip(ev, `<b>${esc(e.n)}</b>${esc(e.p)}<br>${DAYS[e.w]}, ${hm(e.s)}–${hm(e.s + e.d)} · ${dur(e.d)}`);
+});
+weekEl.addEventListener("mouseleave", () => {
+  weekEl.dataset.hl = "";
+  weekEl.classList.remove("hovering");
+  tip.style.display = "none";
+});
+weekEl.addEventListener("change", (ev) => {
+  if (ev.target.id === "show-kom") { state.showKom = ev.target.checked; render(); }
+});
+weekEl.addEventListener("click", (ev) => {
+  const kb = ev.target.closest("[data-kom]");
+  if (kb) { focusKom(+kb.dataset.kom); return; }
+  const chip = ev.target.closest("[data-person]");
+  if (chip) {
+    state.q = chip.getAttribute("aria-pressed") === "true" ? "" : chip.dataset.person;
+    $("#q").value = state.q;
+    render();
+    return;
+  }
+  const b = ev.target.closest("[data-day]");
+  if (!b) return;
+  state.day = b.dataset.day === "" ? null : +b.dataset.day;
+  render();
+});
+
+$("#timeline").addEventListener("mousemove", (ev) => {
+  const area = ev.target.closest(".lane-area");
+  const guide = $("#guide");
+  if (area && guide) {
+    const r = area.getBoundingClientRect();
+    const host = guide.parentElement.getBoundingClientRect();
+    const m = MIN + Math.round(((ev.clientX - r.left) / r.width) * (MAX - MIN) / 5) * 5;
+    guide.style.display = "block";
+    guide.style.left = `${ev.clientX - host.left}px`;
+    guide.firstElementChild.textContent = hm(Math.min(Math.max(m, MIN), MAX));
+  } else if (guide) guide.style.display = "none";
+
+  const b = ev.target.closest(".block");
+  if (!b) { tip.style.display = "none"; return; }
+  const e = DATA[+b.dataset.i];
+  tip.innerHTML = `<b>${esc(e.n)}</b>${esc(e.p)}<br>${hm(e.s)}–${hm(e.s + e.d)} · ${dur(e.d)}${e.x > 1 ? `<br>${e.x}× w tygodniu` : ""}`;
+  tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  const y = ev.clientY + 16 + tip.offsetHeight > window.innerHeight ? ev.clientY - tip.offsetHeight - 10 : ev.clientY + 16;
+  tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+});
+$("#timeline").addEventListener("mouseleave", () => {
+  tip.style.display = "none";
+  const g = $("#guide"); if (g) g.style.display = "none";
+});
+
+try { const v = localStorage.getItem("plan-view"); if (["list", "timeline", "week", "kom"].includes(v)) setView(v); } catch (_) {}
+render();
+</script>
+</body>
+</html>
