@@ -1,6 +1,7 @@
 """Generuje index.html (strona dla GitHub Pages) z arkusza „Zajęcia” w Plan_zajec_prowadzacych.xlsx.
 
 Uwzględniane pola: prowadzący, dzień tygodnia, godzina rozpoczęcia, czas trwania, przedmiot (sala jest pomijana).
+Pokazywane są tylko dni Pn–Pt; wpisy z soboty i niedzieli zostają w Excelu, ale nie trafiają na stronę.
 
 Użycie:  python generuj_plan.py [plik.xlsx] [wynik.html]   (domyślnie: index.html obok skryptu)
 """
@@ -41,8 +42,11 @@ def load(path):
         who, date, day, od, do, subj = (r[col[k]] for k in names)
         if not who or od is None or do is None:
             continue
+        w = weekday(date, day)
+        if w > 4:
+            continue  # weekend pomijamy – plan pokazuje tylko Pn–Pt
         start, end = minutes(od), minutes(do)
-        seen.add((str(who).strip(), weekday(date, day), start, end - start, str(subj or "").strip()))
+        seen.add((str(who).strip(), w, start, end - start, str(subj or "").strip()))
     return [{"p": p, "w": w, "s": s, "d": d, "n": n} for p, w, s, d, n in sorted(seen)]
 
 
